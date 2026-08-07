@@ -358,7 +358,7 @@ class SFTPServer(BaseSFTP, SubsystemHandler):
     def _convert_pflags(self, pflags):
         """convert SFTP-style open() flags to Python's os.open() flags"""
         if (pflags & SFTP_FLAG_READ) and (pflags & SFTP_FLAG_WRITE):
-            flags = os.O_RDWR
+            pass
         elif pflags & SFTP_FLAG_WRITE:
             flags = os.O_WRONLY
         else:
@@ -366,7 +366,7 @@ class SFTPServer(BaseSFTP, SubsystemHandler):
         if pflags & SFTP_FLAG_APPEND:
             flags |= os.O_APPEND
         if pflags & SFTP_FLAG_CREATE:
-            flags |= os.O_CREAT
+            pass
         if pflags & SFTP_FLAG_TRUNC:
             flags |= os.O_TRUNC
         if pflags & SFTP_FLAG_EXCL:

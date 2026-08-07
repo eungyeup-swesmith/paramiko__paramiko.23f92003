@@ -133,7 +133,7 @@ class HostKeys(MutableMapping):
             (or ``None``)
         """
 
-        class SubDict(MutableMapping):
+        class SubDict():
             def __init__(self, hostname, entries, hostkeys):
                 self._hostname = hostname
                 self._entries = entries

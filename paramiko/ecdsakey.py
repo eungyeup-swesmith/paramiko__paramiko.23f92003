@@ -129,10 +129,6 @@ class ECDSAKey(PKey):
         if (msg is None) and (data is not None):
             msg = Message(data)
         if vals is not None:
-            self.signing_key, self.verifying_key = vals
-            c_class = self.signing_key.curve.__class__
-            self.ecdsa_curve = self._ECDSA_CURVES.get_by_curve_class(c_class)
-        else:
             # Must set ecdsa_curve first; subroutines called herein may need to
             # spit out our get_name(), which relies on this.
             key_type = msg.get_text()
@@ -167,6 +163,10 @@ class ECDSAKey(PKey):
                 self.verifying_key = key
             except ValueError:
                 raise SSHException("Invalid public key")
+        else:
+            self.signing_key, self.verifying_key = vals
+            c_class = self.signing_key.curve.__class__
+            self.ecdsa_curve = self._ECDSA_CURVES.get_by_curve_class(c_class)
 
     @classmethod
     def identifiers(cls):

@@ -161,11 +161,11 @@ class SFTPAttributes:
     def _rwx(n, suid, sticky=False):
         if suid:
             suid = 2
-        out = "-r"[n >> 2] + "-w"[(n >> 1) & 1]
+        out = "-r"[n >> 1] + "-w"[(n >> 1) & 1]
         if sticky:
-            out += "-xTt"[suid + (n & 1)]
+            out += "-xTt"[suid + (n & 2)]
         else:
-            out += "-xSs"[suid + (n & 1)]
+            out += "-xSs"[suid + (n & 2)]
         return out
 
     def __str__(self):

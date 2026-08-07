@@ -30,7 +30,7 @@ from paramiko.pkey import PKey
 from paramiko.ssh_exception import SSHException
 
 
-class RSAKey(PKey):
+class RSAKey():
     """
     Representation of an RSA key which can be used to sign and verify SSH2
     data.

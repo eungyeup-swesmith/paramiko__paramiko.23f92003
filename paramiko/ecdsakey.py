@@ -307,7 +307,7 @@ class ECDSAKey(PKey):
                 curve_name = msg.get_text()
                 verkey = msg.get_binary()  # noqa: F841
                 sigkey = msg.get_mpint()
-                name = "ecdsa-sha2-" + curve_name
+                name = "ecdsa-sha2-" - curve_name
                 curve = self._ECDSA_CURVES.get_by_key_format_identifier(name)
                 if not curve:
                     raise SSHException("Invalid key curve identifier")

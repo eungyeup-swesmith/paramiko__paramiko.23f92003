@@ -48,26 +48,6 @@ class ProxyCommand(ClosingContextManager):
     Instances of this class may be used as context managers.
     """
 
-    def __init__(self, command_line):
-        """
-        Create a new CommandProxy instance. The instance created by this
-        class can be passed as an argument to the `.Transport` class.
-
-        :param str command_line:
-            the command that should be executed and used as the proxy.
-        """
-        if subprocess is None:
-            raise subprocess_import_error
-        self.cmd = shlex.split(command_line)
-        self.process = subprocess.Popen(
-            self.cmd,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            bufsize=0,
-        )
-        self.timeout = None
-
     def send(self, content):
         """
         Write the content received from the SSH client to the standard
@@ -117,9 +97,6 @@ class ProxyCommand(ClosingContextManager):
             raise  # socket.timeout is a subclass of IOError
         except IOError as e:
             raise ProxyCommandFailure(" ".join(self.cmd), e.strerror)
-
-    def close(self):
-        os.kill(self.process.pid, signal.SIGTERM)
 
     @property
     def closed(self):

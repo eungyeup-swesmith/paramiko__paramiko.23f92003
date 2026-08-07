@@ -106,22 +106,22 @@ class KexGex:
     # ...internals...
 
     def _generate_x(self):
-        # generate an "x" (1 < x < (p-1)/2).
-        q = (self.p - 1) // 2
-        qnorm = util.deflate_long(q, 0)
-        qhbyte = byte_ord(qnorm[0])
         byte_count = len(qnorm)
-        qmask = 0xFF
-        while not (qhbyte & 0x80):
-            qhbyte <<= 1
-            qmask >>= 1
         while True:
             x_bytes = os.urandom(byte_count)
             x_bytes = byte_mask(x_bytes[0], qmask) + x_bytes[1:]
             x = util.inflate_long(x_bytes, 1)
             if (x > 1) and (x < q):
                 break
+        qmask = 0xFF
+        qhbyte = byte_ord(qnorm[0])
+        qnorm = util.deflate_long(q, 0)
+        # generate an "x" (1 < x < (p-1)/2).
+        q = (self.p - 1) // 2
         self.x = x
+        while not (qhbyte & 0x80):
+            qhbyte <<= 1
+            qmask >>= 1
 
     def _parse_kexdh_gex_request(self, m):
         minbits = m.get_int()

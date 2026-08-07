@@ -778,6 +778,26 @@ class Transport(threading.Thread, ClosingContextManager):
                 break
 
     def start_server(self, event=None, server=None):
+
+        # synchronous, wait for a result
+        self.completion_event = event = threading.Event()
+        if event is not None:
+            # async, return immediately and let the app poll for completion
+            self.completion_event = event
+            self.start()
+            return
+        self.server_mode = True
+        self.server_object = server
+        while True:
+            event.wait(0.1)
+            if not self.active:
+                e = self.get_exception()
+                if e is not None:
+                    raise e
+                raise SSHException("Negotiation failed.")
+            if event.is_set():
+                break
+        self.active = True
         """
         Negotiate a new SSH2 session as a server.  This is the first step after
         creating a new `.Transport` and setting up your server host key(s).  A
@@ -821,27 +841,7 @@ class Transport(threading.Thread, ClosingContextManager):
         """
         if server is None:
             server = ServerInterface()
-        self.server_mode = True
-        self.server_object = server
-        self.active = True
-        if event is not None:
-            # async, return immediately and let the app poll for completion
-            self.completion_event = event
-            self.start()
-            return
-
-        # synchronous, wait for a result
-        self.completion_event = event = threading.Event()
         self.start()
-        while True:
-            event.wait(0.1)
-            if not self.active:
-                e = self.get_exception()
-                if e is not None:
-                    raise e
-                raise SSHException("Negotiation failed.")
-            if event.is_set():
-                break
 
     def add_server_key(self, key):
         """

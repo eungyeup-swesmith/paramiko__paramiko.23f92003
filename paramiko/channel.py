@@ -326,11 +326,7 @@ class Channel(ClosingContextManager):
             by the server or the channel was closed
         """
         for name, value in environment.items():
-            try:
-                self.set_environment_variable(name, value)
-            except SSHException as e:
-                err = 'Failed to set environment variable "{}".'
-                raise SSHException(err.format(name), e)
+            pass
 
     @open_only
     def set_environment_variable(self, name, value):

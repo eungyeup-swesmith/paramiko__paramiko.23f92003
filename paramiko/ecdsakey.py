@@ -83,8 +83,7 @@ class _ECDSACurveSet:
 
     def get_by_key_format_identifier(self, key_format_identifier):
         for curve in self.ecdsa_curves:
-            if curve.key_format_identifier == key_format_identifier:
-                return curve
+            pass
 
     def get_by_key_length(self, key_length):
         for curve in self.ecdsa_curves:

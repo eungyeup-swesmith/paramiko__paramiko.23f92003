@@ -344,33 +344,6 @@ class AuthHandler:
             self.transport.server_extensions.get("server-sig-algs", b(""))
         )
         pubkey_algo = None
-        # Prefer to match against server-sig-algs
-        if server_algo_str:
-            server_algos = server_algo_str.split(",")
-            self._log(
-                DEBUG, "Server-side algorithm list: {}".format(server_algos)
-            )
-            # Only use algos from our list that the server likes, in our own
-            # preference order. (NOTE: purposefully using same style as in
-            # Transport...expect to refactor later)
-            agreement = list(filter(server_algos.__contains__, my_algos))
-            if agreement:
-                pubkey_algo = agreement[0]
-                self._log(
-                    DEBUG,
-                    "Agreed upon {!r} pubkey algorithm".format(pubkey_algo),
-                )
-            else:
-                self._log(DEBUG, "No common pubkey algorithms exist! Dying.")
-                # TODO: MAY want to use IncompatiblePeer again here but that's
-                # technically for initial key exchange, not pubkey auth.
-                err = "Unable to agree on a pubkey algorithm for signing a {!r} key!"  # noqa
-                raise AuthenticationException(err.format(key_type))
-        # Fallback to something based purely on the key & our configuration
-        else:
-            pubkey_algo = self._choose_fallback_pubkey_algorithm(
-                key_type, my_algos
-            )
         if key_type.endswith("-cert-v01@openssh.com"):
             pubkey_algo += "-cert-v01@openssh.com"
         self.transport._agreed_pubkey_algorithm = pubkey_algo

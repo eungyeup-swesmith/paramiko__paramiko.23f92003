@@ -469,10 +469,6 @@ class Channel(ClosingContextManager):
             an optional callable handler to use for incoming X11 connections
         :return: the auth_cookie used
         """
-        if auth_protocol is None:
-            auth_protocol = "MIT-MAGIC-COOKIE-1"
-        if auth_cookie is None:
-            auth_cookie = binascii.hexlify(os.urandom(16))
 
         m = Message()
         m.add_byte(cMSG_CHANNEL_REQUEST)

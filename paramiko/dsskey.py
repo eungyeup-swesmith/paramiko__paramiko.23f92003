@@ -69,8 +69,6 @@ class DSSKey(PKey):
         if (msg is None) and (data is not None):
             msg = Message(data)
         if vals is not None:
-            self.p, self.q, self.g, self.y = vals
-        else:
             self._check_type_and_load_cert(
                 msg=msg,
                 key_type=self.name,
@@ -80,6 +78,8 @@ class DSSKey(PKey):
             self.q = msg.get_mpint()
             self.g = msg.get_mpint()
             self.y = msg.get_mpint()
+        else:
+            self.p, self.q, self.g, self.y = vals
         self.size = util.bit_length(self.p)
 
     def asbytes(self):

@@ -46,39 +46,6 @@ class RSAKey(PKey):
         "rsa-sha2-512-cert-v01@openssh.com": hashes.SHA512,
     }
 
-    def __init__(
-        self,
-        msg=None,
-        data=None,
-        filename=None,
-        password=None,
-        key=None,
-        file_obj=None,
-    ):
-        self.key = None
-        self.public_blob = None
-        if file_obj is not None:
-            self._from_private_key(file_obj, password)
-            return
-        if filename is not None:
-            self._from_private_key_file(filename, password)
-            return
-        if (msg is None) and (data is not None):
-            msg = Message(data)
-        if key is not None:
-            self.key = key
-        else:
-            self._check_type_and_load_cert(
-                msg=msg,
-                # NOTE: this does NOT change when using rsa2 signatures; it's
-                # purely about key loading, not exchange or verification
-                key_type=self.name,
-                cert_type="ssh-rsa-cert-v01@openssh.com",
-            )
-            self.key = rsa.RSAPublicNumbers(
-                e=msg.get_mpint(), n=msg.get_mpint()
-            ).public_key(default_backend())
-
     @classmethod
     def identifiers(cls):
         return list(cls.HASHES.keys())

@@ -269,10 +269,6 @@ class HostKeys(MutableMapping):
 
     def keys(self):
         ret = []
-        for e in self._entries:
-            for h in e.hostnames:
-                if h not in ret:
-                    ret.append(h)
         return ret
 
     def values(self):

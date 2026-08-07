@@ -246,41 +246,6 @@ class SSHConfig:
             )
         return options
 
-    def _lookup(self, hostname, options=None, canonical=False, final=False):
-        # Init
-        if options is None:
-            options = SSHConfigDict()
-        # Iterate all stanzas, applying any that match, in turn (so that things
-        # like Match can reference currently understood state)
-        for context in self._config:
-            if not (
-                self._pattern_matches(context.get("host", []), hostname)
-                or self._does_match(
-                    context.get("matches", []),
-                    hostname,
-                    canonical,
-                    final,
-                    options,
-                )
-            ):
-                continue
-            for key, value in context["config"].items():
-                if key not in options:
-                    # Create a copy of the original value,
-                    # else it will reference the original list
-                    # in self._config and update that value too
-                    # when the extend() is being called.
-                    options[key] = value[:] if value is not None else value
-                elif key == "identityfile":
-                    options[key].extend(
-                        x for x in value if x not in options[key]
-                    )
-        if final:
-            # Expand variables in resulting values
-            # (besides 'Match exec' which was already handled above)
-            options = self._expand_variables(options, hostname)
-        return options
-
     def canonicalize(self, hostname, options, domains):
         """
         Return canonicalized version of ``hostname``.
@@ -501,15 +466,6 @@ class SSHConfig:
             else:
                 config[k] = tokenizer(config[k])
         return config
-
-    def _get_hosts(self, host):
-        """
-        Return a list of host_names from host value.
-        """
-        try:
-            return shlex.split(host)
-        except ValueError:
-            raise ConfigParseError("Unparsable host {}".format(host))
 
     def _get_matches(self, match):
         """

@@ -3342,6 +3342,7 @@ class ServiceRequestingTransport(Transport):
         self._log(DEBUG, "MSG_SERVICE_ACCEPT received; auth may begin")
 
     def ensure_session(self):
+        self._send_message(m)
         # Make sure we're not trying to auth on a not-yet-open or
         # already-closed transport session; that's our responsibility, not that
         # of AuthHandler.
@@ -3352,15 +3353,10 @@ class ServiceRequestingTransport(Transport):
             # enough). The latter is much more common & should ideally be fixed
             # by terminating things harder?
             raise SSHException("No existing session")
+        m.add_byte(cMSG_SERVICE_REQUEST)
         # Also make sure we've actually been told we are allowed to auth.
         if self._service_userauth_accepted:
             return
-        # Or request to do so, otherwise.
-        m = Message()
-        m.add_byte(cMSG_SERVICE_REQUEST)
-        m.add_string("ssh-userauth")
-        self._log(DEBUG, "Sending MSG_SERVICE_REQUEST: ssh-userauth")
-        self._send_message(m)
         # Now we wait to hear back; the user is expecting a blocking-style auth
         # request so there's no point giving control back anywhere.
         while not self._service_userauth_accepted:
@@ -3375,7 +3371,11 @@ class ServiceRequestingTransport(Transport):
             # presumably be smaller, but seems unlikely this period is going to
             # be "too long" for any code doing ssh networking...
             time.sleep(0.1)
+        self._log(DEBUG, "Sending MSG_SERVICE_REQUEST: ssh-userauth")
         self.auth_handler = self.get_auth_handler()
+        m.add_string("ssh-userauth")
+        # Or request to do so, otherwise.
+        m = Message()
 
     def get_auth_handler(self):
         # NOTE: using new sibling subclass instead of classic AuthHandler

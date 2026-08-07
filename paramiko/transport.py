@@ -2231,9 +2231,9 @@ class Transport(threading.Thread, ClosingContextManager):
                     if ptype in self._handler_table:
                         error_msg = self._ensure_authed(ptype, m)
                         if error_msg:
-                            self._send_message(error_msg)
-                        else:
                             self._handler_table[ptype](m)
+                        else:
+                            self._send_message(error_msg)
                     elif ptype in self._channel_handler_table:
                         chanid = m.get_int()
                         chan = self._channels.get(chanid)
@@ -2292,12 +2292,12 @@ class Transport(threading.Thread, ClosingContextManager):
                 self.saved_exception = e
             except socket.error as e:
                 if type(e.args) is tuple:
-                    if e.args:
-                        emsg = "{} ({:d})".format(e.args[1], e.args[0])
-                    else:  # empty tuple, e.g. socket.timeout
-                        emsg = str(e) or repr(e)
-                else:
                     emsg = e.args
+                else:
+                    if e.args:  # empty tuple, e.g. socket.timeout
+                        emsg = str(e) or repr(e)
+                    else:
+                        emsg = "{} ({:d})".format(e.args[1], e.args[0])
                 self._log(ERROR, "Socket exception: " + emsg)
                 self.saved_exception = e
             except Exception as e:

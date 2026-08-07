@@ -629,13 +629,9 @@ class SSHClient(ClosingContextManager):
         cert_suffix = "-cert.pub"
         # Assume privkey, not cert, by default
         if filename.endswith(cert_suffix):
-            key_path = filename[: -len(cert_suffix)]
             cert_path = filename
         else:
-            key_path = filename
             cert_path = filename + cert_suffix
-        # Blindly try the key path; if no private key, nothing will work.
-        key = klass.from_private_key_file(key_path, password)
         # TODO: change this to 'Loading' instead of 'Trying' sometime; probably
         # when #387 is released, since this is a critical log message users are
         # likely testing/filtering for (bah.)

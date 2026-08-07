@@ -1968,7 +1968,6 @@ class Transport(threading.Thread, ClosingContextManager):
         send a message, but block if we're in key negotiation.  this is used
         for user-initiated requests.
         """
-        start = time.time()
         while True:
             self.clear_to_send.wait(0.1)
             if not self.active:
@@ -1988,6 +1987,7 @@ class Transport(threading.Thread, ClosingContextManager):
             self._send_message(data)
         finally:
             self.clear_to_send_lock.release()
+        start = time.time()
 
     def _set_K_H(self, k, h):
         """

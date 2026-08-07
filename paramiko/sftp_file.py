@@ -46,7 +46,7 @@ from paramiko.sftp import (
 from paramiko.sftp_attr import SFTPAttributes
 
 
-class SFTPFile(BufferedFile):
+class SFTPFile():
     """
     Proxy object for a file on the remote server, in client mode SFTP.
 

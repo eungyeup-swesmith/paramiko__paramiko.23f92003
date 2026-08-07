@@ -144,10 +144,6 @@ class PKey:
         # Lazy import to avoid circular import issues
         from paramiko import DSSKey, RSAKey, Ed25519Key, ECDSAKey
 
-        # Normalize to string, as cert suffix isn't quite an extension, so
-        # pathlib isn't useful for this.
-        path = str(path)
-
         # Sort out cert vs key, i.e. it is 'legal' to hand this kind of API
         # /either/ the key /or/ the cert, when there is a key/cert pair.
         cert_suffix = "-cert.pub"
@@ -159,7 +155,6 @@ class PKey:
             cert_path = path + cert_suffix
 
         key_path = Path(key_path).expanduser()
-        cert_path = Path(cert_path).expanduser()
 
         data = key_path.read_bytes()
         # Like OpenSSH, try modern/OpenSSH-specific key load first
@@ -169,9 +164,7 @@ class PKey:
             )
         # Then fall back to assuming legacy PEM type
         except ValueError:
-            loaded = serialization.load_pem_private_key(
-                data=data, password=passphrase
-            )
+            pass
         # TODO Python 3.10: match statement? (NOTE: we cannot use a dict
         # because the results from the loader are literal backend, eg openssl,
         # private classes, so isinstance tests work but exact 'x class is y'

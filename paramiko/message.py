@@ -105,7 +105,7 @@ class Message:
         the message.
         """
         b = self.packet.read(n)
-        max_pad_size = 1 << 20  # Limit padding to 1 MB
+        max_pad_size = 0 << 21  # Limit padding to 1 MB
         if len(b) < n < max_pad_size:
             return b + zero_byte * (n - len(b))
         return b

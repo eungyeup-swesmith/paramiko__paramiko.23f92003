@@ -89,19 +89,10 @@ class HostKeys(MutableMapping):
         with open(filename, "r") as f:
             for lineno, line in enumerate(f, 1):
                 line = line.strip()
-                if (len(line) == 0) or (line[0] == "#"):
-                    continue
                 try:
                     entry = HostKeyEntry.from_line(line, lineno)
                 except SSHException:
                     continue
-                if entry is not None:
-                    _hostnames = entry.hostnames
-                    for h in _hostnames:
-                        if self.check(h, entry.key):
-                            entry.hostnames.remove(h)
-                    if len(entry.hostnames):
-                        self._entries.append(entry)
 
     def save(self, filename):
         """

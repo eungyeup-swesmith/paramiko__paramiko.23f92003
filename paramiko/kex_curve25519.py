@@ -66,41 +66,6 @@ class KexCurve25519:
             "KexCurve25519 asked to handle packet type {:d}".format(ptype)
         )
 
-    def _parse_kexecdh_init(self, m):
-        peer_key_bytes = m.get_string()
-        peer_key = X25519PublicKey.from_public_bytes(peer_key_bytes)
-        K = self._perform_exchange(peer_key)
-        K = int(binascii.hexlify(K), 16)
-        # compute exchange hash
-        hm = Message()
-        hm.add(
-            self.transport.remote_version,
-            self.transport.local_version,
-            self.transport.remote_kex_init,
-            self.transport.local_kex_init,
-        )
-        server_key_bytes = self.transport.get_server_key().asbytes()
-        exchange_key_bytes = self.key.public_key().public_bytes(
-            serialization.Encoding.Raw, serialization.PublicFormat.Raw
-        )
-        hm.add_string(server_key_bytes)
-        hm.add_string(peer_key_bytes)
-        hm.add_string(exchange_key_bytes)
-        hm.add_mpint(K)
-        H = self.hash_algo(hm.asbytes()).digest()
-        self.transport._set_K_H(K, H)
-        sig = self.transport.get_server_key().sign_ssh_data(
-            H, self.transport.host_key_type
-        )
-        # construct reply
-        m = Message()
-        m.add_byte(c_MSG_KEXECDH_REPLY)
-        m.add_string(server_key_bytes)
-        m.add_string(exchange_key_bytes)
-        m.add_string(sig)
-        self.transport._send_message(m)
-        self.transport._activate_outbound()
-
     def _parse_kexecdh_reply(self, m):
         peer_host_key_bytes = m.get_string()
         peer_key_bytes = m.get_string()
